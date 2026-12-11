@@ -96,9 +96,9 @@
     "@ankhorage/ankh": "^0.13.7",
     "@ankhorage/devtools": "^2.12.21",
     "@ankhorage/doctor": "^0.15.28",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/bun": "^1.4.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -107,12 +107,12 @@
     "react-dom": "19.3.1",
     "react-native": "0.86.2",
     "react-native-gesture-handler": "~3.5.1",
-    "react-native-reanimated": "4.8.0",
+    "react-native-reanimated": "4.8.1",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.14.1",
     "tsup": "^9.0.0",
     "typescript": "~6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "packageManager": "bun@1.4.2"
 }
