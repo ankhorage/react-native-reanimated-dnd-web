@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, spyOn, test } from 'bun:test';
-import React from 'react';
+import type React from 'react';
 
 const draggableModule = await import('./useDraggable.web');
 
