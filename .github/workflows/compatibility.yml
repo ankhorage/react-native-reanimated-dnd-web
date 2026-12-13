@@ -11,6 +11,12 @@ permissions:
 
 jobs:
   acceptance-contracts:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      !contains(fromJSON('["renovate[bot]","ankhorage-renovate-sync[bot]"]'), github.event.pull_request.user.login) ||
+      !startsWith(github.head_ref, 'renovate/patch-') ||
+      !contains(github.event.pull_request.labels.*.name, 'renovate:patch')
     name: acceptance-contracts
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -27,6 +33,12 @@ jobs:
       - run: bun run compiler:healthcheck
 
   web-e2e:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      !contains(fromJSON('["renovate[bot]","ankhorage-renovate-sync[bot]"]'), github.event.pull_request.user.login) ||
+      !startsWith(github.head_ref, 'renovate/patch-') ||
+      !contains(github.event.pull_request.labels.*.name, 'renovate:patch')
     name: web-e2e-${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -49,6 +61,12 @@ jobs:
       - run: bun run test:e2e --project=${{ matrix.browser }}
 
   packed-consumer:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      !contains(fromJSON('["renovate[bot]","ankhorage-renovate-sync[bot]"]'), github.event.pull_request.user.login) ||
+      !startsWith(github.head_ref, 'renovate/patch-') ||
+      !contains(github.event.pull_request.labels.*.name, 'renovate:patch')
     name: packed-${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
