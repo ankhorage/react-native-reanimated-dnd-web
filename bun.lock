@@ -10,7 +10,7 @@
       "devDependencies": {
         "@ankhorage/ankh": "^0.13.7",
         "@ankhorage/devtools": "^2.12.21",
-        "@ankhorage/doctor": "^0.16.11",
+        "@ankhorage/doctor": "^0.16.12",
         "@playwright/test": "^1.66.0",
         "@types/bun": "^1.4.2",
         "@types/node": "^26.6.12",
@@ -65,7 +65,7 @@
 
     "@ankhorage/devtools": ["@ankhorage/devtools@2.12.21", "", { "dependencies": { "@ankhorage/apm": "^0.8.15", "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^28.0.0", "@ankhorage/project-detector": "^0.3.6", "@ankhorage/rules-repository": "^0.6.2", "@ankhorage/utility": "^0.5.5", "@changesets/cli": "^3.1.0", "@eslint/compat": "^2.1.1", "@eslint/js": "^10.0.1", "@next/eslint-plugin-next": "^16.5.0", "eslint": "^10.16.0", "eslint-config-prettier": "^10.1.9", "eslint-plugin-import": "^2.32.0", "eslint-plugin-prettier": "^5.5.7", "eslint-plugin-react": "^7.37.5", "eslint-plugin-react-hooks": "^7.1.1", "eslint-plugin-react-native": "^5.0.0", "eslint-plugin-security": "^4.2.1", "eslint-plugin-simple-import-sort": "^14.0.0", "eslint-plugin-unused-imports": "^4.4.1", "knip": "^6.50.0", "prettier": "^3.10.1", "typescript": "~6.0.3", "typescript-eslint": "^8.74.0", "yaml": "^2.9.1" }, "bin": { "ankhorage-knip": "dist/cli/bin/knip.js", "ankhorage-eslint": "dist/cli/bin/eslint.js", "ankhorage-prettier": "dist/cli/bin/prettier.js", "ankhorage-changeset": "dist/cli/bin/changeset.js", "ankhorage-ci-impact": "dist/cli/bin/ci-impact.js", "ankhorage-structure": "dist/cli/bin/structure.js", "ankhorage-repository": "dist/cli/bin/repository.js", "ankhorage-apm-release": "dist/cli/bin/apm-release.js" } }, "sha512-MNncl+La/KWcE12Qfc2lydqkJNUnY8Wd/tmN3x2a4cdge5eOSecvrLj3nscs1aptdlZIbiUfocV1Op5Mhf19TQ=="],
 
-    "@ankhorage/doctor": ["@ankhorage/doctor@0.16.11", "", { "dependencies": { "@ankhorage/auth-supabase": "^2.1.1", "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.8.0", "@ankhorage/dependency-graph": "^1.5.3", "@ankhorage/rules-architecture": "^0.8.0", "@ankhorage/rules-repository": "^0.9.0", "@ankhorage/rules-repository-legacy": "npm:@ankhorage/rules-repository@0.7.0", "@ankhorage/utility": "^1.14.0" }, "bin": { "ankhorage-doctor": "dist/cli/standalone.js" } }, "sha512-sZUVMKWbNYP6I4F8Po5GHGzTleSgTe/zWWvIqCjCR5WmANbJYFA4yeA6OR6Rsy3gKJQPO0vU0K5zIfGnIVpJsg=="],
+    "@ankhorage/doctor": ["@ankhorage/doctor@0.16.12", "", { "dependencies": { "@ankhorage/auth-supabase": "^2.1.1", "@ankhorage/capability": "^0.2.3", "@ankhorage/contracts": "^29.9.0", "@ankhorage/dependency-graph": "^1.5.3", "@ankhorage/rules-architecture": "^0.8.0", "@ankhorage/rules-repository": "^0.9.0", "@ankhorage/rules-repository-legacy": "npm:@ankhorage/rules-repository@0.7.0", "@ankhorage/utility": "^1.14.0" }, "bin": { "ankhorage-doctor": "dist/cli/standalone.js" } }, "sha512-JyUEpqYI727c5nFo5wMi4kJ8ETK8gikqVREF3CqITmpkqrMukv6ocF7nYGC0Q+gEYKkzQWdaG8dh0R23UQbcgg=="],
 
     "@ankhorage/graph": ["@ankhorage/graph@0.3.0", "", {}, "sha512-BLOdLtfhS63C7FZQby31EghNCjyej8WFuGVbIsRDSCNQ5Jhwm0dfBAbGDh1iX4H/SWljYEM3mkF1r1Hu/vaNnQ=="],
 
@@ -1605,7 +1605,7 @@
 
     "@ankhorage/devtools/@ankhorage/contracts": ["@ankhorage/contracts@28.0.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.3.4", "@ankhorage/utility": "^1.11.0" } }, "sha512-nVmmwD6e9dd+SoFlrGciNZCQNC+XDnqAxoxStbG7q0IxjhVvI1zScPrM05krMltEZ98cNIyn7V69eb9kkel0UA=="],
 
-    "@ankhorage/doctor/@ankhorage/contracts": ["@ankhorage/contracts@29.8.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.3.0", "@ankhorage/utility": "^1.14.0" } }, "sha512-86T/NwHIMP1n7cHFNpmj2oh6n87YcB9wQFYSo5ehNqcqM5subNpVnLw6ZUsqAx8/ZPSlS7hah60vAHdpoFKqmQ=="],
+    "@ankhorage/doctor/@ankhorage/contracts": ["@ankhorage/contracts@29.9.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.4.0", "@ankhorage/structure": "^0.3.0", "@ankhorage/utility": "^1.14.0" } }, "sha512-iVqug3SCGLsATc2ai99ygnD4gdUfzeWKZ0YWkXtkU1p4RLos+8G5oUgHYnSXn5SmTUaCLZxgLBNe+PwAxDAY/g=="],
 
     "@ankhorage/doctor/@ankhorage/rules-repository": ["@ankhorage/rules-repository@0.9.0", "", { "dependencies": { "@ankhorage/contracts": "^28.7.0", "@ankhorage/rules": "^0.6.0" } }, "sha512-pnCw8Vmu070aDKLFttwpznrZhgh0DTW5kiCy+diWKoJx6dUscc1IKvmady/quVYcbzx3jAFZYGdaDjjqKcflPA=="],
 
