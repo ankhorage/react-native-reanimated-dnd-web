@@ -107,12 +107,12 @@
     "react-dom": "19.3.1",
     "react-native": "0.86.2",
     "react-native-gesture-handler": "~3.5.2",
-    "react-native-reanimated": "4.8.1",
+    "react-native-reanimated": "4.9.0",
     "react-native-web": "~0.22.0",
-    "react-native-worklets": "0.14.3",
+    "react-native-worklets": "0.15.0",
     "tsup": "^9.0.0",
     "typescript": "~6.0.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "packageManager": "bun@1.4.2"
 }
