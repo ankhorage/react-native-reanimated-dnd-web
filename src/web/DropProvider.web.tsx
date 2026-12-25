@@ -102,7 +102,7 @@ export const DropProvider = forwardRef<DropProviderRef, DropProviderProps>(funct
 ): React.JSX.Element {
   const slotsRef = useRef<Record<number, DropSlotLike>>({});
   const positionUpdateListenersRef = useRef<Record<string, () => void>>({});
-  const [activeHoverSlotId, setActiveHoverSlotId] = useState<number | null>(null);
+  const [activeHoverSlotId, setActiveHoverSlotId] = useState<null | number>(null);
   const [droppedItems, setDroppedItems] = useState<DroppedItemsMap>({});
 
   const register = useCallback((id: number, slot: DropSlotLike) => {

@@ -10,8 +10,8 @@ import {
 
 describe('geometry helpers', () => {
   test('collision checks mirror intersect, contain, and center strategies', () => {
-    const draggableRect = { x: 50, y: 50, width: 40, height: 40 };
-    const slotRect = { x: 40, y: 40, width: 80, height: 80 };
+    const draggableRect = { height: 40, width: 40, x: 50, y: 50 };
+    const slotRect = { height: 80, width: 80, x: 40, y: 40 };
 
     expect(hasCollision(draggableRect, slotRect, 'intersect')).toBe(true);
     expect(hasCollision(draggableRect, slotRect, 'contain')).toBe(true);

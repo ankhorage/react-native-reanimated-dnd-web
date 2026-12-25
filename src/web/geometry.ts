@@ -1,18 +1,18 @@
 import type { CollisionAlgorithm, DropAlignment, DropOffset } from 'react-native-reanimated-dnd';
 
 export interface LayoutRect {
+  height: number;
+  width: number;
   x: number;
   y: number;
-  width: number;
-  height: number;
 }
 
 export interface DropSlotLike extends LayoutRect {
   id: string;
-  onDrop: (data: unknown) => void;
+  capacity?: number;
   dropAlignment?: DropAlignment;
   dropOffset?: DropOffset;
-  capacity?: number;
+  onDrop: (data: unknown) => void;
 }
 
 export interface Translation {
@@ -20,7 +20,7 @@ export interface Translation {
   y: number;
 }
 
-export function expandRect(rect: LayoutRect): LayoutRect & { right: number; bottom: number } {
+export function expandRect(rect: LayoutRect): LayoutRect & { bottom: number; right: number } {
   return {
     ...rect,
     right: rect.x + rect.width,
@@ -29,7 +29,7 @@ export function expandRect(rect: LayoutRect): LayoutRect & { right: number; bott
 }
 
 export function applyAxisToTranslation(
-  dragAxis: 'x' | 'y' | 'both',
+  dragAxis: 'both' | 'x' | 'y',
   current: Translation,
   next: Translation,
 ): Translation {
@@ -114,7 +114,7 @@ export function findMatchingSlot(
   draggableRect: LayoutRect,
   collisionAlgorithm: CollisionAlgorithm,
   canAcceptDrop: (slot: DropSlotLike) => boolean,
-): { slotId: number; slot: DropSlotLike } | null {
+): null | { slot: DropSlotLike; slotId: number } {
   for (const key in slots) {
     const slotId = Number.parseInt(key, 10);
     const slot = slots[slotId];

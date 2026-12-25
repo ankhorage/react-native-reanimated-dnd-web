@@ -30,24 +30,14 @@ function setDiff(left: string[], right: string[]): string[] {
   return left.filter((item) => !rightSet.has(item));
 }
 
-async function loadImportKeys(specifier: string): Promise<{ keys: string[]; error?: string }> {
+function loadKeys(nodeArgs: string[]): { keys: string[]; error?: string } {
   try {
-    const stdout = execFileSync(
-      process.execPath,
-      [
-        '--input-type=module',
-        '-e',
-        `import(${JSON.stringify(specifier)})
-          .then((m) => { console.log(JSON.stringify(Object.keys(m))); })
-          .catch((e) => { console.error(String(e?.message ?? e)); process.exit(2); });`,
-      ],
-      {
-        cwd: packageRoot,
-        encoding: 'utf8',
-        timeout: 4_000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      },
-    );
+    const stdout = execFileSync(process.execPath, nodeArgs, {
+      cwd: packageRoot,
+      encoding: 'utf8',
+      timeout: 4_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
 
     return { keys: JSON.parse(stdout.trim()) as string[] };
   } catch (error) {
@@ -61,38 +51,27 @@ async function loadImportKeys(specifier: string): Promise<{ keys: string[]; erro
   }
 }
 
-function loadRequireKeys(specifier: string): { keys: string[]; error?: string } {
-  try {
-    const stdout = execFileSync(
-      process.execPath,
-      [
-        '-e',
-        `try {
-           const mod = require(${JSON.stringify(specifier)});
-           console.log(JSON.stringify(Object.keys(mod)));
-         } catch (e) {
-           console.error(String(e?.message ?? e));
-           process.exit(2);
-         }`,
-      ],
-      {
-        cwd: packageRoot,
-        encoding: 'utf8',
-        timeout: 4_000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      },
-    );
+function loadImportKeys(specifier: string): { keys: string[]; error?: string } {
+  return loadKeys([
+    '--input-type=module',
+    '-e',
+    `import(${JSON.stringify(specifier)})
+      .then((m) => { console.log(JSON.stringify(Object.keys(m))); })
+      .catch((e) => { console.error(String(e?.message ?? e)); process.exit(2); });`,
+  ]);
+}
 
-    return { keys: JSON.parse(stdout.trim()) as string[] };
-  } catch (error) {
-    const message =
-      error instanceof Error && 'stderr' in error
-        ? String((error as { stderr?: string }).stderr ?? error.message).trim()
-        : error instanceof Error
-          ? error.message
-          : String(error);
-    return { keys: [], error: message };
-  }
+function loadRequireKeys(specifier: string): { keys: string[]; error?: string } {
+  return loadKeys([
+    '-e',
+    `try {
+       const mod = require(${JSON.stringify(specifier)});
+       console.log(JSON.stringify(Object.keys(mod)));
+     } catch (e) {
+       console.error(String(e?.message ?? e));
+       process.exit(2);
+     }`,
+  ]);
 }
 
 async function loadStaticEsbuildExports(entryFile: string): Promise<string[]> {
@@ -126,7 +105,7 @@ async function collectRuntimeKeys(
   specifier: string,
   fallbackEntry: string,
 ): Promise<RuntimeKeysResult> {
-  const importResult = await loadImportKeys(specifier);
+  const importResult = loadImportKeys(specifier);
   const requireResult = loadRequireKeys(specifier);
 
   const runtimeKeys = normalizeKeys([...importResult.keys, ...requireResult.keys]);

@@ -31,20 +31,26 @@ import {
   type UseSortableReturn,
 } from 'react-native-reanimated-dnd';
 
+import {
+  attachPointerListeners,
+  detachPointerListeners,
+  type PointerListeners,
+} from './pointerListeners';
+
 type PositionMap = Record<string, number>;
 
 interface PointerEventLike {
-  pointerId: number;
   pageX: number;
   pageY: number;
+  pointerId: number;
   button?: number;
 }
 
 interface PointerLikeNativeEvent {
-  pointerId?: number;
+  button?: number;
   pageX?: number;
   pageY?: number;
-  button?: number;
+  pointerId?: number;
 }
 
 interface PointerDownEventLike {
@@ -53,26 +59,21 @@ interface PointerDownEventLike {
 
 interface WebWindowLike {
   addEventListener: (
-    type: 'pointermove' | 'pointerup' | 'pointercancel',
+    type: 'pointercancel' | 'pointermove' | 'pointerup',
     listener: (event: PointerEventLike) => void,
   ) => void;
   removeEventListener: (
-    type: 'pointermove' | 'pointerup' | 'pointercancel',
+    type: 'pointercancel' | 'pointermove' | 'pointerup',
     listener: (event: PointerEventLike) => void,
   ) => void;
-}
-
-interface PointerListeners {
-  move: ((event: PointerEventLike) => void) | null;
-  up: ((event: PointerEventLike) => void) | null;
 }
 
 interface SortableItemDragContext {
   pointerId: number;
   sourceIndex: number;
-  targetIndex: number;
   startPageX: number;
   startPageY: number;
+  targetIndex: number;
 }
 
 interface SortableItemPendingContext {
@@ -113,7 +114,7 @@ export const SortableDirection = {
   Horizontal: 'horizontal' as SortableDirectionType,
 } as const;
 
-const SortableItemDragContextValue = createContext<SortableItemDragApi | null>(null);
+const SortableItemDragContextValue = createContext<null | SortableItemDragApi>(null);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -134,7 +135,7 @@ function isWebWindowLike(value: unknown): value is WebWindowLike {
   );
 }
 
-function getWebWindow(): WebWindowLike | null {
+function getWebWindow(): null | WebWindowLike {
   const webWindow: unknown = globalThis;
   if (!isWebWindowLike(webWindow)) {
     return null;
@@ -311,7 +312,7 @@ function findIdByIndex(
   positions: PositionMap,
   targetIndex: number,
   excludedId: string,
-): string | null {
+): null | string {
   for (const [candidateId, candidateIndex] of Object.entries(positions)) {
     if (candidateId !== excludedId && candidateIndex === targetIndex) {
       return candidateId;
@@ -347,7 +348,7 @@ function SortableHandle({ children, style }: SortableHandleProps): React.JSX.Ele
   );
 
   return (
-    <View onPointerDown={handlePointerDown} style={style}>
+    <View style={style} onPointerDown={handlePointerDown}>
       {children}
     </View>
   );
@@ -370,9 +371,9 @@ function SortableItemBase<T>({
   onDraggingHorizontal,
 }: SortableItemProps<T>): React.JSX.Element {
   const [isDragging, setIsDragging] = useState(false);
-  const dragContextRef = useRef<SortableItemDragContext | null>(null);
-  const pendingContextRef = useRef<SortableItemPendingContext | null>(null);
-  const listenersRef = useRef<PointerListeners>({ move: null, up: null });
+  const dragContextRef = useRef<null | SortableItemDragContext>(null);
+  const pendingContextRef = useRef<null | SortableItemPendingContext>(null);
+  const listenersRef = useRef<PointerListeners<PointerEventLike>>({ move: null, up: null });
 
   const isHorizontal = isHorizontalDirection(direction);
   const itemExtent = isHorizontal ? itemWidth : itemHeight;
@@ -383,17 +384,7 @@ function SortableItemBase<T>({
     const webWindow = getWebWindow();
     if (!webWindow) return;
 
-    const currentMove = listenersRef.current.move;
-    if (currentMove) {
-      webWindow.removeEventListener('pointermove', currentMove);
-    }
-
-    const currentUp = listenersRef.current.up;
-    if (currentUp) {
-      webWindow.removeEventListener('pointerup', currentUp);
-      webWindow.removeEventListener('pointercancel', currentUp);
-    }
-
+    detachPointerListeners(webWindow, listenersRef.current);
     listenersRef.current = { move: null, up: null };
   }, []);
 
@@ -527,9 +518,7 @@ function SortableItemBase<T>({
 
       clearListeners();
       listenersRef.current = { move: handleMove, up: handleUp };
-      webWindow.addEventListener('pointermove', handleMove);
-      webWindow.addEventListener('pointerup', handleUp);
-      webWindow.addEventListener('pointercancel', handleUp);
+      attachPointerListeners(webWindow, listenersRef.current);
     },
     [
       clearListeners,
@@ -572,13 +561,13 @@ function SortableItemBase<T>({
   return (
     <SortableItemDragContextValue.Provider value={dragApi}>
       <View
-        onPointerDown={hasHandle ? undefined : beginTracking}
         style={[
           isHorizontal && itemWidth > 0 ? { width: itemWidth } : null,
           !isHorizontal && itemHeight > 0 ? { height: itemHeight } : null,
           style,
           isDragging ? webStyles.dragging : null,
         ]}
+        onPointerDown={hasHandle ? undefined : beginTracking}
       >
         {children}
       </View>
@@ -707,23 +696,27 @@ interface WebInertGesture {
   onStart: () => undefined;
 }
 
-type WebSortableReturn<TReturn extends UseSortableReturn | UseHorizontalSortableReturn> = Omit<
+type WebSortableReturn<TReturn extends UseHorizontalSortableReturn | UseSortableReturn> = Omit<
   TReturn,
-  'panGestureHandler' | 'handlePanGestureHandler'
+  'handlePanGestureHandler' | 'panGestureHandler'
 > & {
-  panGestureHandler: WebInertGesture;
   handlePanGestureHandler: WebInertGesture;
+  panGestureHandler: WebInertGesture;
 };
 
-function useInertSortableGestures(): {
-  panGestureHandler: WebInertGesture;
-  handlePanGestureHandler: WebInertGesture;
-} {
+function useInertSortableState() {
   const panGestureHandler = useMemo<WebInertGesture>(() => ({ onStart: () => undefined }), []);
 
+  const [hasHandle, setHasHandle] = useState(false);
+  const registerHandle = useCallback((registered: boolean) => setHasHandle(registered), []);
+
   return {
+    animatedStyle: {},
     panGestureHandler,
     handlePanGestureHandler: panGestureHandler,
+    isMoving: false,
+    hasHandle,
+    registerHandle,
   };
 }
 
@@ -731,18 +724,7 @@ export function useSortable<T>(_options: UseSortableOptions<T>): UseSortableRetu
 export function useSortable<T>(
   _options: UseSortableOptions<T>,
 ): UseSortableReturn | WebSortableReturn<UseSortableReturn> {
-  const { panGestureHandler, handlePanGestureHandler } = useInertSortableGestures();
-  const [hasHandle, setHasHandle] = useState(false);
-  const registerHandle = useCallback((registered: boolean) => setHasHandle(registered), []);
-
-  return {
-    animatedStyle: {},
-    panGestureHandler,
-    handlePanGestureHandler,
-    isMoving: false,
-    hasHandle,
-    registerHandle,
-  };
+  return useInertSortableState();
 }
 
 export function useSortableList<TData extends SortableData>(
@@ -840,18 +822,7 @@ export function useHorizontalSortable<T>(
 export function useHorizontalSortable<T>(
   _options: UseHorizontalSortableOptions<T>,
 ): UseHorizontalSortableReturn | WebSortableReturn<UseHorizontalSortableReturn> {
-  const { panGestureHandler, handlePanGestureHandler } = useInertSortableGestures();
-  const [hasHandle, setHasHandle] = useState(false);
-  const registerHandle = useCallback((registered: boolean) => setHasHandle(registered), []);
-
-  return {
-    animatedStyle: {},
-    panGestureHandler,
-    handlePanGestureHandler,
-    isMoving: false,
-    hasHandle,
-    registerHandle,
-  };
+  return useInertSortableState();
 }
 
 export function useHorizontalSortableList<TData extends SortableData>(
@@ -927,8 +898,8 @@ const draggingStyle = {
 } satisfies WebOnlyViewStyle;
 
 const horizontalContentStyle = {
-  flexDirection: 'row',
   alignItems: 'stretch',
+  flexDirection: 'row',
 } satisfies WebOnlyViewStyle;
 
 const webStyles = StyleSheet.create({

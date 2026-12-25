@@ -7,10 +7,10 @@ import { useDraggableInternal } from './useDraggable.web';
 
 interface DraggablePointerEventLike {
   nativeEvent?: {
-    pointerId?: number;
+    button?: number;
     pageX?: number;
     pageY?: number;
-    button?: number;
+    pointerId?: number;
   };
   preventDefault?: () => void;
 }
@@ -48,7 +48,7 @@ function DraggableHandle({ children, style }: DraggableHandleProps): React.JSX.E
   );
 
   return (
-    <View onPointerDown={handlePointerDown} style={[webStyles.handle, style]}>
+    <View style={[webStyles.handle, style]} onPointerDown={handlePointerDown}>
       {children}
     </View>
   );
@@ -80,16 +80,16 @@ function DraggableComponent<TData = unknown>({
 
   return (
     <View
+      collapsable={false}
       ref={animatedViewRef as React.Ref<View>}
-      onLayout={animatedViewProps.onLayout}
-      onPointerDown={hasHandle ? undefined : beginTracking}
       style={[
         componentStyle,
         animatedViewProps.style,
         webStyles.surface,
         isDragging ? webStyles.dragging : null,
       ]}
-      collapsable={false}
+      onLayout={animatedViewProps.onLayout}
+      onPointerDown={hasHandle ? undefined : beginTracking}
     >
       <DraggableContext.Provider value={contextValue}>{children}</DraggableContext.Provider>
     </View>
@@ -113,7 +113,7 @@ const handleStyle = {
   touchAction: 'none',
 } satisfies WebOnlyViewStyle;
 
-const webStyles: Record<'surface' | 'dragging' | 'handle', WebOnlyViewStyle> = {
+const webStyles: Record<'dragging' | 'handle' | 'surface', WebOnlyViewStyle> = {
   surface: surfaceStyle,
   dragging: draggingStyle,
   handle: handleStyle,

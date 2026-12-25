@@ -29,10 +29,10 @@ export function Droppable<TData = unknown>({
 
   return (
     <View
-      ref={animatedViewRef as React.Ref<View>}
-      onLayout={viewProps.onLayout}
-      style={[style, viewProps.style]}
       collapsable={false}
+      ref={animatedViewRef as React.Ref<View>}
+      style={[style, viewProps.style]}
+      onLayout={viewProps.onLayout}
     >
       {children}
     </View>

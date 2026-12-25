@@ -1,10 +1,10 @@
 import type { LayoutRect } from './geometry';
 
 interface BoundingRectLike {
+  height: number;
   left: number;
   top: number;
   width: number;
-  height: number;
 }
 
 interface ElementLike {
@@ -28,11 +28,11 @@ interface WindowLike {
   scrollX?: number;
   scrollY?: number;
   addEventListener: (
-    type: 'pointermove' | 'pointerup' | 'pointercancel',
+    type: 'pointercancel' | 'pointermove' | 'pointerup',
     listener: (event: PointerEvent) => void,
   ) => void;
   removeEventListener: (
-    type: 'pointermove' | 'pointerup' | 'pointercancel',
+    type: 'pointercancel' | 'pointermove' | 'pointerup',
     listener: (event: PointerEvent) => void,
   ) => void;
 }
@@ -70,7 +70,7 @@ function isWindowLike(value: unknown): value is WindowLike {
   );
 }
 
-export function getWebWindow(): WindowLike | null {
+export function getWebWindow(): null | WindowLike {
   const webWindow: unknown = globalThis;
   if (!isWindowLike(webWindow)) {
     return null;
@@ -109,7 +109,7 @@ export function measureNode(node: unknown): LayoutRect | null {
   return null;
 }
 
-export function measureRef(ref: RefLike | null | undefined): LayoutRect | null {
+export function measureRef(ref: null | RefLike | undefined): LayoutRect | null {
   if (!ref) {
     return null;
   }
