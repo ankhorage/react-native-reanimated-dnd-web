@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+# Conservative full-run fallback: these suites overlap the whole package, so ankh.ciImpact
+# declares no suite ownership (declared suites would also run in the CI validate job).
+# Only documentation-only pull requests skip them; pushes to main always run everything.
 jobs:
   acceptance-contracts:
     if: >-
@@ -50,6 +53,8 @@ jobs:
           - webkit
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.14'
@@ -57,8 +62,15 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps ${{ matrix.browser }}
-      - run: bun run test:e2e --project=${{ matrix.browser }}
+      - name: Analyze test impact
+        id: impact
+        env:
+          ANKH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bun ./node_modules/.bin/ankhorage-ci-impact plan
+      - if: steps.impact.outputs.unit != 'skip'
+        run: bunx playwright install --with-deps ${{ matrix.browser }}
+      - if: steps.impact.outputs.unit != 'skip'
+        run: bun run test:web-e2e --project=${{ matrix.browser }}
 
   packed-consumer:
     if: >-
@@ -80,6 +92,8 @@ jobs:
           - expo-native
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.3.14'
@@ -87,9 +101,17 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      - run: bun run build
-      - run: bun run pack:smoke
+      - name: Analyze test impact
+        id: impact
+        env:
+          ANKH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bun ./node_modules/.bin/ankhorage-ci-impact plan
+      - if: steps.impact.outputs.unit != 'skip'
+        run: bun run build
+      - if: steps.impact.outputs.unit != 'skip'
+        run: bun run pack:smoke
       - name: Validate packed consumer
+        if: steps.impact.outputs.unit != 'skip'
         run: |
           TARBALL="$(ls .artifacts/*.tgz | head -n 1)"
           bash ./scripts/run-consumer-matrix.sh "${{ matrix.target }}" "${TARBALL}"

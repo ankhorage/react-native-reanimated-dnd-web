@@ -29,12 +29,13 @@ import {
   resolveAlignedDropPosition,
   type Translation,
 } from './geometry';
+import { attachPointerListeners, detachPointerListeners } from './pointerListeners';
 
 export interface PointerLikeNativeEvent {
-  pointerId?: number;
+  button?: number;
   pageX?: number;
   pageY?: number;
-  button?: number;
+  pointerId?: number;
 }
 
 export interface PointerDownEventLike {
@@ -44,10 +45,10 @@ export interface PointerDownEventLike {
 
 interface DragSession {
   pointerId: number;
+  startedAt: number;
   startPageX: number;
   startPageY: number;
   startTranslation: Translation;
-  startedAt: number;
 }
 
 interface WebPointerGesture {
@@ -66,8 +67,8 @@ type InternalUseDraggableReturn = Omit<UseDraggableReturn, 'animatedViewProps' |
     onLayout: () => void;
   };
   gesture: WebPointerGesture;
-  beginTracking: (event: PointerDownEventLike) => void;
   isDragging: boolean;
+  beginTracking: (event: PointerDownEventLike) => void;
 };
 
 const DRAG_THRESHOLD = 6;
@@ -219,17 +220,7 @@ export function useDraggableInternal<TData = unknown>(
       return;
     }
 
-    const currentMove = listenersRef.current.move;
-    if (currentMove) {
-      webWindow.removeEventListener('pointermove', currentMove);
-    }
-
-    const currentUp = listenersRef.current.up;
-    if (currentUp) {
-      webWindow.removeEventListener('pointerup', currentUp);
-      webWindow.removeEventListener('pointercancel', currentUp);
-    }
-
+    detachPointerListeners(webWindow, listenersRef.current);
     listenersRef.current = {
       move: null,
       up: null,
@@ -570,9 +561,7 @@ export function useDraggableInternal<TData = unknown>(
         move: handleMove,
         up: handleUp,
       };
-      webWindow.addEventListener('pointermove', handleMove);
-      webWindow.addEventListener('pointerup', handleUp);
-      webWindow.addEventListener('pointercancel', handleUp);
+      attachPointerListeners(webWindow, listenersRef.current);
     },
     [
       clearListeners,

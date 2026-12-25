@@ -8,6 +8,7 @@ export default defineConfig([
       'sortableCompat.web': 'src/sortableCompat.web.tsx',
       'web/domMeasurement': 'src/web/domMeasurement.ts',
       'web/geometry': 'src/web/geometry.ts',
+      'web/pointerListeners': 'src/web/pointerListeners.ts',
       'web/sortable': 'src/web/sortable.tsx',
       'web/DropProvider.web': 'src/web/DropProvider.web.tsx',
       'web/Droppable.web': 'src/web/Droppable.web.tsx',

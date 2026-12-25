@@ -16,7 +16,7 @@ describe('drop provider helpers', () => {
     expect(second).toEqual({
       'draggable-a': {
         droppableId: 'zone-a',
-        data: { id: 'a', count: 2 },
+        data: { count: 2, id: 'a' },
       },
     });
   });

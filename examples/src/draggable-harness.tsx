@@ -6,14 +6,14 @@ import { Draggable, Droppable, DropProvider } from '../../src/sortableCompat.web
 type DraggableDemo = 'basic' | 'dropzones';
 
 type EventRecord =
-  | { type: 'drag-start'; demo: DraggableDemo; draggableId: string }
-  | { type: 'drag-end'; demo: DraggableDemo; draggableId: string }
-  | { type: 'state'; demo: DraggableDemo; draggableId: string; state: string }
-  | { type: 'dragging'; demo: DraggableDemo; draggableId: string; tx: number; ty: number }
-  | { type: 'drop'; demo: DraggableDemo; draggableId: string; droppableId: string }
-  | { type: 'active'; demo: DraggableDemo; droppableId: string; isActive: boolean };
+  | { demo: DraggableDemo; draggableId: string; droppableId: string; type: 'drop' }
+  | { demo: DraggableDemo; draggableId: string; state: string; type: 'state' }
+  | { demo: DraggableDemo; draggableId: string; tx: number; ty: number; type: 'dragging' }
+  | { demo: DraggableDemo; draggableId: string; type: 'drag-end' }
+  | { demo: DraggableDemo; draggableId: string; type: 'drag-start' }
+  | { demo: DraggableDemo; droppableId: string; isActive: boolean; type: 'active' };
 
-type DroppedItemsSnapshot = Record<string, { droppableId: string; data: unknown }>;
+type DroppedItemsSnapshot = Record<string, { data: unknown; droppableId: string }>;
 
 declare global {
   interface Window {
@@ -55,25 +55,25 @@ function BasicDemo(): React.JSX.Element {
 
   return (
     <DropProvider>
-      <View testID="demo-draggable-basic" style={styles.page}>
+      <View style={styles.page} testID="demo-draggable-basic">
         <Text style={styles.title}>Draggable Basic Harness</Text>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Reset On Miss</Text>
           <Draggable
-            draggableId="free-item"
             data={{ id: 'free-item', label: 'Free' }}
-            onDragStart={() =>
-              pushEvent({ type: 'drag-start', demo: 'basic', draggableId: 'free-item' })
-            }
+            draggableId="free-item"
             onDragEnd={() =>
               pushEvent({ type: 'drag-end', demo: 'basic', draggableId: 'free-item' })
+            }
+            onDragStart={() =>
+              pushEvent({ type: 'drag-start', demo: 'basic', draggableId: 'free-item' })
             }
             onStateChange={(state) =>
               pushEvent({ type: 'state', demo: 'basic', draggableId: 'free-item', state })
             }
           >
-            <View testID="free-draggable" style={styles.card}>
+            <View style={styles.card} testID="free-draggable">
               <Text style={styles.cardLabel}>Free Drag</Text>
             </View>
           </Draggable>
@@ -81,12 +81,12 @@ function BasicDemo(): React.JSX.Element {
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Axis And Bounds</Text>
-          <View ref={boundsRef} testID="bounds-box" style={styles.boundsBox}>
+          <View ref={boundsRef} style={styles.boundsBox} testID="bounds-box">
             <Draggable
-              draggableId="axis-item"
               data={{ id: 'axis-item', label: 'Axis' }}
               dragAxis="x"
               dragBoundsRef={boundsRef}
+              draggableId="axis-item"
               onDragging={(payload) =>
                 pushEvent({
                   type: 'dragging',
@@ -97,7 +97,7 @@ function BasicDemo(): React.JSX.Element {
                 })
               }
             >
-              <View testID="axis-draggable" style={styles.axisCard}>
+              <View style={styles.axisCard} testID="axis-draggable">
                 <Text style={styles.cardLabel}>Axis Locked</Text>
               </View>
             </Draggable>
@@ -107,14 +107,14 @@ function BasicDemo(): React.JSX.Element {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Disabled Drag</Text>
           <Draggable
-            draggableId="disabled-item"
-            data={{ id: 'disabled-item', label: 'Disabled' }}
             dragDisabled
+            data={{ id: 'disabled-item', label: 'Disabled' }}
+            draggableId="disabled-item"
             onDragStart={() =>
               pushEvent({ type: 'drag-start', demo: 'basic', draggableId: 'disabled-item' })
             }
           >
-            <View testID="disabled-draggable" style={[styles.card, styles.disabledCard]}>
+            <View style={[styles.card, styles.disabledCard]} testID="disabled-draggable">
               <Text style={styles.cardLabel}>Disabled</Text>
             </View>
           </Draggable>
@@ -130,16 +130,21 @@ function DropzonesDemo(): React.JSX.Element {
 
   return (
     <DropProvider onDroppedItemsUpdate={(droppedItems) => pushDroppedItemsSnapshot(droppedItems)}>
-      <View testID="demo-draggable-dropzones" style={styles.page}>
+      <View style={styles.page} testID="demo-draggable-dropzones">
         <Text style={styles.title}>Draggable Dropzones Harness</Text>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Overlapping Eligible Dropzones</Text>
           <View style={styles.dropArena}>
             <Droppable
-              droppableId="zone-a"
+              activeStyle={styles.activeZone}
               capacity={2}
+              droppableId="zone-a"
               style={[styles.dropZone, styles.dropZoneA]}
+              onActiveChange={(isActive) => {
+                setZoneAActive(isActive);
+                pushEvent({ type: 'active', demo: 'dropzones', droppableId: 'zone-a', isActive });
+              }}
               onDrop={() =>
                 pushEvent({
                   type: 'drop',
@@ -148,23 +153,18 @@ function DropzonesDemo(): React.JSX.Element {
                   droppableId: 'zone-a',
                 })
               }
-              onActiveChange={(isActive) => {
-                setZoneAActive(isActive);
-                pushEvent({ type: 'active', demo: 'dropzones', droppableId: 'zone-a', isActive });
-              }}
-              activeStyle={styles.activeZone}
             >
-              <View testID="droppable-zone-a" style={styles.dropZoneContent}>
+              <View style={styles.dropZoneContent} testID="droppable-zone-a">
                 <Text style={styles.zoneLabel}>Zone A</Text>
-                <Text testID="zone-a-active" style={styles.zoneMeta}>
+                <Text style={styles.zoneMeta} testID="zone-a-active">
                   {String(zoneAActive)}
                 </Text>
               </View>
             </Droppable>
 
             <Droppable
-              droppableId="zone-b"
               capacity={2}
+              droppableId="zone-b"
               style={[styles.dropZone, styles.dropZoneB]}
               onDrop={() =>
                 pushEvent({
@@ -175,23 +175,15 @@ function DropzonesDemo(): React.JSX.Element {
                 })
               }
             >
-              <View testID="droppable-zone-b" style={styles.dropZoneContent}>
+              <View style={styles.dropZoneContent} testID="droppable-zone-b">
                 <Text style={styles.zoneLabel}>Zone B</Text>
               </View>
             </Droppable>
 
             <Droppable
-              droppableId="zone-disabled"
               dropDisabled
+              droppableId="zone-disabled"
               style={[styles.dropZone, styles.disabledZone]}
-              onDrop={() =>
-                pushEvent({
-                  type: 'drop',
-                  demo: 'dropzones',
-                  draggableId: 'disabled-check',
-                  droppableId: 'zone-disabled',
-                })
-              }
               onActiveChange={(isActive) => {
                 setZoneDisabledActive(isActive);
                 pushEvent({
@@ -201,10 +193,18 @@ function DropzonesDemo(): React.JSX.Element {
                   isActive,
                 });
               }}
+              onDrop={() =>
+                pushEvent({
+                  type: 'drop',
+                  demo: 'dropzones',
+                  draggableId: 'disabled-check',
+                  droppableId: 'zone-disabled',
+                })
+              }
             >
-              <View testID="droppable-zone-disabled" style={styles.dropZoneContent}>
+              <View style={styles.dropZoneContent} testID="droppable-zone-disabled">
                 <Text style={styles.zoneLabel}>Disabled Zone</Text>
-                <Text testID="zone-disabled-active" style={styles.zoneMeta}>
+                <Text style={styles.zoneMeta} testID="zone-disabled-active">
                   {String(zoneDisabledActive)}
                 </Text>
               </View>
@@ -215,20 +215,20 @@ function DropzonesDemo(): React.JSX.Element {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Handle Only</Text>
           <Draggable
-            draggableId="handle-item"
             data={{ id: 'handle-item', label: 'Handle Item' }}
-            onDragStart={() =>
-              pushEvent({ type: 'drag-start', demo: 'dropzones', draggableId: 'handle-item' })
-            }
+            draggableId="handle-item"
             onDragEnd={() =>
               pushEvent({ type: 'drag-end', demo: 'dropzones', draggableId: 'handle-item' })
+            }
+            onDragStart={() =>
+              pushEvent({ type: 'drag-start', demo: 'dropzones', draggableId: 'handle-item' })
             }
             onStateChange={(state) =>
               pushEvent({ type: 'state', demo: 'dropzones', draggableId: 'handle-item', state })
             }
           >
-            <View testID="handle-draggable" style={styles.handleCard}>
-              <View testID="handle-draggable-body" style={styles.handleCardBody}>
+            <View style={styles.handleCard} testID="handle-draggable">
+              <View style={styles.handleCardBody} testID="handle-draggable-body">
                 <Text style={styles.cardLabel}>Body</Text>
               </View>
               <Draggable.Handle style={styles.handlePill}>
@@ -243,10 +243,10 @@ function DropzonesDemo(): React.JSX.Element {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Disabled Drop Target Check</Text>
           <Draggable
-            draggableId="disabled-check"
             data={{ id: 'disabled-check', label: 'Disabled Target Check' }}
+            draggableId="disabled-check"
           >
-            <View testID="disabled-target-draggable" style={styles.card}>
+            <View style={styles.card} testID="disabled-target-draggable">
               <Text style={styles.cardLabel}>Disabled Target Check</Text>
             </View>
           </Draggable>
@@ -264,11 +264,11 @@ export function App(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   page: {
-    minHeight: '100%',
     backgroundColor: '#0f172a',
     color: '#e2e8f0',
-    padding: 24,
     fontFamily: 'ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif',
+    minHeight: '100%',
+    padding: 24,
   },
   title: {
     color: '#e2e8f0',
@@ -286,42 +286,42 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   card: {
-    width: 160,
-    height: 68,
+    alignItems: 'center',
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#334155',
-    backgroundColor: '#1e293b',
-    alignItems: 'center',
+    height: 68,
     justifyContent: 'center',
+    width: 160,
   },
   axisCard: {
-    width: 120,
-    height: 58,
+    alignItems: 'center',
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#334155',
-    backgroundColor: '#1e293b',
-    alignItems: 'center',
+    height: 58,
     justifyContent: 'center',
+    width: 120,
   },
   disabledCard: {
     opacity: 0.5,
   },
   boundsBox: {
-    width: 320,
-    height: 110,
+    backgroundColor: '#111827',
+    borderColor: '#475569',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#475569',
-    backgroundColor: '#111827',
-    padding: 12,
+    height: 110,
     justifyContent: 'center',
+    padding: 12,
+    width: 320,
   },
   cardLabel: {
     color: '#f8fafc',
-    fontWeight: 700,
     fontSize: 14,
+    fontWeight: 700,
   },
   dropArena: {
     position: 'relative' as const,
@@ -338,30 +338,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dropZoneContent: {
-    width: '100%',
-    height: '100%',
     alignItems: 'center',
+    height: '100%',
     justifyContent: 'center',
+    width: '100%',
   },
   dropZoneA: {
-    top: 16,
-    left: 24,
-    width: 220,
     height: 150,
+    left: 24,
+    top: 16,
+    width: 220,
   },
   dropZoneB: {
-    top: 34,
-    left: 52,
-    width: 220,
-    height: 150,
     backgroundColor: '#1f2937',
+    height: 150,
+    left: 52,
+    top: 34,
+    width: 220,
   },
   disabledZone: {
-    top: 190,
-    left: 220,
-    width: 170,
-    height: 98,
     backgroundColor: '#1f2937',
+    height: 98,
+    left: 220,
+    top: 190,
+    width: 170,
   },
   activeZone: {
     backgroundColor: '#14532d',
@@ -369,13 +369,13 @@ const styles = StyleSheet.create({
   },
   zoneLabel: {
     color: '#e2e8f0',
-    fontWeight: 700,
     fontSize: 14,
+    fontWeight: 700,
   },
   zoneMeta: {
     color: '#93c5fd',
-    marginTop: 6,
     fontSize: 12,
+    marginTop: 6,
   },
   handleCard: {
     width: 176,
@@ -395,14 +395,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   handlePill: {
-    borderRadius: 999,
     backgroundColor: '#0f766e',
+    borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   handleText: {
     color: '#ecfeff',
-    fontWeight: 700,
     fontSize: 12,
+    fontWeight: 700,
   },
 });

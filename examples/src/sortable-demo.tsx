@@ -8,9 +8,9 @@ interface DemoItem {
   label: string;
 }
 interface DragEventRecord {
-  demo: 'vertical' | 'horizontal';
-  itemId: string;
+  demo: 'horizontal' | 'vertical';
   fromIndex: number;
+  itemId: string;
   toIndex: number;
 }
 
@@ -30,7 +30,7 @@ function reorder<T>(items: T[], fromIndex: number, toIndex: number): T[] {
   return next;
 }
 
-function getDemoFromPathname(pathname: string): 'vertical' | 'horizontal' {
+function getDemoFromPathname(pathname: string): 'horizontal' | 'vertical' {
   if (pathname.includes('/demos/sortable-horizontal')) {
     return 'horizontal';
   }
@@ -47,6 +47,45 @@ function pushDragEvent(record: DragEventRecord): void {
   window.__dragEvents = events;
 }
 
+function createDropHandler(
+  demo: 'horizontal' | 'vertical',
+  items: DemoItem[],
+  setItems: React.Dispatch<React.SetStateAction<DemoItem[]>>,
+) {
+  return (droppedId: string, toIndex: number): void => {
+    const fromIndex = items.findIndex((candidate) => candidate.id === droppedId);
+    if (fromIndex < 0) {
+      return;
+    }
+
+    setItems((current) => reorder(current, fromIndex, toIndex));
+    pushDragEvent({ demo, itemId: droppedId, fromIndex, toIndex });
+  };
+}
+
+function DemoRow({
+  glyph,
+  item,
+  style,
+}: {
+  glyph: string;
+  item: DemoItem;
+  style: React.ComponentProps<typeof View>['style'];
+}): React.JSX.Element {
+  return (
+    <View style={style} testID={`row-${item.id}`}>
+      <Text style={styles.itemLabel} testID={`item-${item.id}`}>
+        {item.label}
+      </Text>
+      <SortableItem.Handle style={styles.handle}>
+        <View testID={`handle-${item.id}`}>
+          <Text style={styles.handleText}>{glyph}</Text>
+        </View>
+      </SortableItem.Handle>
+    </View>
+  );
+}
+
 function VerticalDemo(): React.JSX.Element {
   const [items, setItems] = useState<DemoItem[]>([
     { id: 'a', label: 'Alpha' },
@@ -55,52 +94,30 @@ function VerticalDemo(): React.JSX.Element {
   ]);
 
   return (
-    <View testID="demo-vertical" style={styles.page}>
-      <Text testID="demo-title" style={styles.title}>
+    <View style={styles.page} testID="demo-vertical">
+      <Text style={styles.title} testID="demo-title">
         Vertical Sortable Demo
       </Text>
       <View style={styles.listWrap}>
         <Sortable
           data={items}
           direction={SortableDirection.Vertical}
-          itemHeight={60}
           gap={8}
+          itemHeight={60}
           itemKeyExtractor={(item) => item.id}
           renderItem={({ item, id, positions, itemsCount, lowerBound, autoScrollDirection }) => (
             <SortableItem
-              id={id}
+              autoScrollDirection={autoScrollDirection}
               data={item}
               direction={SortableDirection.Vertical}
-              positions={positions}
-              itemsCount={itemsCount}
+              id={id}
               itemHeight={60}
+              itemsCount={itemsCount}
               lowerBound={lowerBound}
-              autoScrollDirection={autoScrollDirection}
-              onDrop={(droppedId, toIndex) => {
-                const fromIndex = items.findIndex((candidate) => candidate.id === droppedId);
-                if (fromIndex < 0) {
-                  return;
-                }
-
-                setItems((current) => reorder(current, fromIndex, toIndex));
-                pushDragEvent({
-                  demo: 'vertical',
-                  itemId: droppedId,
-                  fromIndex,
-                  toIndex,
-                });
-              }}
+              positions={positions}
+              onDrop={createDropHandler('vertical', items, setItems)}
             >
-              <View testID={`row-${item.id}`} style={styles.row}>
-                <Text testID={`item-${item.id}`} style={styles.itemLabel}>
-                  {item.label}
-                </Text>
-                <SortableItem.Handle style={styles.handle}>
-                  <View testID={`handle-${item.id}`}>
-                    <Text style={styles.handleText}>↕</Text>
-                  </View>
-                </SortableItem.Handle>
-              </View>
+              <DemoRow glyph="↕" item={item} style={styles.row} />
             </SortableItem>
           )}
         />
@@ -117,17 +134,17 @@ function HorizontalDemo(): React.JSX.Element {
   ]);
 
   return (
-    <View testID="demo-horizontal" style={styles.page}>
-      <Text testID="demo-title" style={styles.title}>
+    <View style={styles.page} testID="demo-horizontal">
+      <Text style={styles.title} testID="demo-title">
         Horizontal Sortable Demo
       </Text>
       <View style={styles.horizontalWrap}>
         <Sortable
           data={items}
           direction={SortableDirection.Horizontal}
-          itemWidth={130}
           gap={10}
           itemKeyExtractor={(item) => item.id}
+          itemWidth={130}
           renderItem={({
             item,
             id,
@@ -137,39 +154,17 @@ function HorizontalDemo(): React.JSX.Element {
             autoScrollHorizontalDirection,
           }) => (
             <SortableItem
-              id={id}
+              autoScrollHorizontalDirection={autoScrollHorizontalDirection}
               data={item}
               direction={SortableDirection.Horizontal}
-              positions={positions}
+              id={id}
               itemsCount={itemsCount}
               itemWidth={130}
               leftBound={leftBound}
-              autoScrollHorizontalDirection={autoScrollHorizontalDirection}
-              onDrop={(droppedId, toIndex) => {
-                const fromIndex = items.findIndex((candidate) => candidate.id === droppedId);
-                if (fromIndex < 0) {
-                  return;
-                }
-
-                setItems((current) => reorder(current, fromIndex, toIndex));
-                pushDragEvent({
-                  demo: 'horizontal',
-                  itemId: droppedId,
-                  fromIndex,
-                  toIndex,
-                });
-              }}
+              positions={positions}
+              onDrop={createDropHandler('horizontal', items, setItems)}
             >
-              <View testID={`row-${item.id}`} style={styles.horizontalRow}>
-                <Text testID={`item-${item.id}`} style={styles.itemLabel}>
-                  {item.label}
-                </Text>
-                <SortableItem.Handle style={styles.handle}>
-                  <View testID={`handle-${item.id}`}>
-                    <Text style={styles.handleText}>↔</Text>
-                  </View>
-                </SortableItem.Handle>
-              </View>
+              <DemoRow glyph="↔" item={item} style={styles.horizontalRow} />
             </SortableItem>
           )}
         />
@@ -186,11 +181,11 @@ export function App(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   page: {
-    minHeight: '100%',
     backgroundColor: '#0f172a',
     color: '#e2e8f0',
-    padding: 24,
     fontFamily: 'ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif',
+    minHeight: '100%',
+    padding: 24,
   },
   title: {
     color: '#e2e8f0',
@@ -202,8 +197,8 @@ const styles = StyleSheet.create({
     width: 360,
   },
   horizontalWrap: {
-    width: 430,
     overflow: 'hidden',
+    width: 430,
   },
   row: {
     height: 60,
@@ -230,12 +225,12 @@ const styles = StyleSheet.create({
   },
   itemLabel: {
     color: '#f8fafc',
-    fontWeight: 600,
     fontSize: 14,
+    fontWeight: 600,
   },
   handle: {
-    borderRadius: 8,
     backgroundColor: '#334155',
+    borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 6,
   },
