@@ -5,13 +5,13 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# Conservative full-run fallback: these suites overlap the whole package, so ankh.ciImpact
-# declares no suite ownership (declared suites would also run in the CI validate job).
-# Only documentation-only pull requests skip them; pushes to main always run everything.
+# Suite ownership is declared in ankh.ciImpact with execution "external": web-e2e runs test:web-e2e and
+# packed-consumer runs pack:smoke plus the consumer matrix. A missing planner decision runs the suite.
 jobs:
   acceptance-contracts:
     if: >-
@@ -67,9 +67,9 @@ jobs:
         env:
           ANKH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bun ./node_modules/.bin/ankhorage-ci-impact plan
-      - if: steps.impact.outputs.unit != 'skip'
+      - if: fromJSON(steps.impact.outputs.impact).jobs['test:web-e2e'].state != 'skipped'
         run: bunx playwright install --with-deps ${{ matrix.browser }}
-      - if: steps.impact.outputs.unit != 'skip'
+      - if: fromJSON(steps.impact.outputs.impact).jobs['test:web-e2e'].state != 'skipped'
         run: bun run test:web-e2e --project=${{ matrix.browser }}
 
   packed-consumer:
@@ -106,12 +106,12 @@ jobs:
         env:
           ANKH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bun ./node_modules/.bin/ankhorage-ci-impact plan
-      - if: steps.impact.outputs.unit != 'skip'
+      - if: fromJSON(steps.impact.outputs.impact).jobs['pack:smoke'].state != 'skipped'
         run: bun run build
-      - if: steps.impact.outputs.unit != 'skip'
+      - if: fromJSON(steps.impact.outputs.impact).jobs['pack:smoke'].state != 'skipped'
         run: bun run pack:smoke
       - name: Validate packed consumer
-        if: steps.impact.outputs.unit != 'skip'
+        if: fromJSON(steps.impact.outputs.impact).jobs['pack:smoke'].state != 'skipped'
         run: |
           TARBALL="$(ls .artifacts/*.tgz | head -n 1)"
           bash ./scripts/run-consumer-matrix.sh "${{ matrix.target }}" "${TARBALL}"
