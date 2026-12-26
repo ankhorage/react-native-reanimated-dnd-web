@@ -134,7 +134,7 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.54",
-    "@ankhorage/devtools": "^3.4.74",
+    "@ankhorage/devtools": "^3.4.75",
     "@ankhorage/doctor": "^0.16.60",
     "@playwright/test": "^1.66.1",
     "@types/bun": "^1.4.5",
